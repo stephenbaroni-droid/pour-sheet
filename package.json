@@ -1,0 +1,9 @@
+{
+  "name": "pour-sheet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Paste a wine list, get sales-ready tasting notes and a Word doc export.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}

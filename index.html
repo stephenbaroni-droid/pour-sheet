@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pour Sheet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #F3F4EE;
+    --surface: #FFFFFF;
+    --surface-2: #EAECE2;
+    --ink: #1E2320;
+    --ink-soft: #575C50;
+    --ink-faint: #8A8F80;
+    --line: #DADDD0;
+    --accent: #6E1E3B;
+    --accent-ink: #FDF4F7;
+    --accent-soft: #F2E3E9;
+    --accent-soft-ink: #6E1E3B;
+    --warn-soft: #F4E7D2;
+    --warn-ink: #7A5A20;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161A; --surface: #1B1E22; --surface-2: #22262A;
+      --ink: #ECEAE2; --ink-soft: #A8AC9E; --ink-faint: #6E7268;
+      --line: #2C3036; --accent: #E08CA6; --accent-ink: #241318;
+      --accent-soft: #35232B; --accent-soft-ink: #F0AFC0;
+      --warn-soft: #362C1C; --warn-ink: #E0B678;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161A; --surface: #1B1E22; --surface-2: #22262A;
+    --ink: #ECEAE2; --ink-soft: #A8AC9E; --ink-faint: #6E7268;
+    --line: #2C3036; --accent: #E08CA6; --accent-ink: #241318;
+    --accent-soft: #35232B; --accent-soft-ink: #F0AFC0;
+    --warn-soft: #362C1C; --warn-ink: #E0B678;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, sans-serif; line-height: 1.55;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  header.page {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent); font-weight: 500;
+  }
+  h1.title {
+    font-family: "Fraunces", Georgia, serif; font-weight: 600;
+    font-size: clamp(32px, 5vw, 46px); margin: 0; letter-spacing: -0.01em;
+  }
+  p.tagline {
+    font-size: 16px; color: var(--ink-soft); margin: 0; max-width: 60ch;
+    font-style: italic; font-family: "Fraunces", Georgia, serif;
+  }
+
+  .layout { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  .panel h2 { font-family: "Fraunces", Georgia, serif; font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .panel .hint { font-size: 13px; color: var(--ink-faint); margin: 0 0 16px; }
+
+  textarea#list-input {
+    width: 100%; min-height: 260px; resize: vertical;
+    font-family: "IBM Plex Mono", monospace; font-size: 13.5px; line-height: 22px;
+    padding: 12px 14px 12px 16px; border: 1px solid var(--line); border-radius: 6px;
+    background:
+      repeating-linear-gradient(var(--surface-2) 0, var(--surface-2) 1px, transparent 1px, transparent 22px),
+      var(--surface);
+    background-position: 0 33px, 0 0; color: var(--ink);
+  }
+  textarea#list-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .key-row { margin-top: 14px; }
+  .key-row label {
+    display: block; font-size: 12px; color: var(--ink-faint);
+    font-family: "IBM Plex Mono", monospace; margin-bottom: 4px;
+  }
+  input#app-key {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+    font-family: "IBM Plex Mono", monospace; font-size: 13px; background: var(--surface); color: var(--ink);
+  }
+  input#app-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  button.primary {
+    margin-top: 14px; width: 100%; background: var(--accent); color: var(--accent-ink);
+    border: none; border-radius: 6px; padding: 12px 16px; font-family: "Inter", sans-serif;
+    font-weight: 600; font-size: 14.5px; cursor: pointer; transition: opacity 0.15s ease;
+  }
+  button.primary:hover { opacity: 0.88; }
+  button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  button.primary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  button.secondary {
+    background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+    padding: 10px 16px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 13.5px; cursor: pointer;
+  }
+  button.secondary:hover { background: var(--surface-2); }
+  button.secondary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .empty-state, .loading-state { color: var(--ink-faint); font-size: 14px; padding: 30px 4px; }
+  .error-state {
+    color: var(--warn-ink); background: var(--warn-soft); border-radius: 8px;
+    padding: 14px 16px; font-size: 14px;
+  }
+
+  .group-label {
+    font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-faint); margin: 22px 0 10px;
+  }
+  .group-label:first-of-type { margin-top: 6px; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .wine-name { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 19px; margin: 0; }
+
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--accent-soft); color: var(--accent-soft-ink); border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+  }
+  .chip.warn { background: var(--warn-soft); color: var(--warn-ink); }
+
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { font-size: 14.5px; color: var(--ink-soft); margin-bottom: 6px; }
+  .card li:last-child { margin-bottom: 0; }
+
+  .export-row { display: flex; gap: 10px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+  .export-status { font-size: 12.5px; color: var(--ink-faint); font-family: "IBM Plex Mono", monospace; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="page">
+    <div class="kicker">Wine Sell Sheets</div>
+    <h1 class="title">Pour Sheet</h1>
+    <p class="tagline">Paste a wine list, get sales-ready tasting notes back — and a Word file to send.</p>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Your wine list</h2>
+      <p class="hint">One wine per line. SKUs, case packs, and prices are fine — they'll be ignored.</p>
+      <textarea id="list-input" spellcheck="false" placeholder="Bezel Pinot Noir&#10;Ramon Bilbao Rioja Reserva&#10;Taittinger Brut La Française"></textarea>
+
+      <div class="key-row" id="key-row" hidden>
+        <label for="app-key">Access code</label>
+        <input id="app-key" type="password" autocomplete="off">
+      </div>
+
+      <button class="primary" id="generate-btn" type="button">Generate tasting notes</button>
+    </section>
+
+    <section class="panel" id="results-panel">
+      <h2>Sell sheet</h2>
+      <div id="results-body">
+        <p class="empty-state">Generated notes will appear here, grouped by category.</p>
+      </div>
+      <div class="export-row" id="export-row" hidden>
+        <button class="secondary" id="download-btn" type="button">Download as Word doc</button>
+        <span class="export-status" id="export-status"></span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // If this deployment requires an access code (server has APP_KEY set),
+  // set the same value here before deploying, and the code-entry field
+  // will be shown. Leave blank if the endpoint is open.
+  var APP_KEY = "";
+
+  var input = document.getElementById("list-input");
+  var generateBtn = document.getElementById("generate-btn");
+  var resultsBody = document.getElementById("results-body");
+  var exportRow = document.getElementById("export-row");
+  var downloadBtn = document.getElementById("download-btn");
+  var exportStatus = document.getElementById("export-status");
+  var keyRow = document.getElementById("key-row");
+  var keyInput = document.getElementById("app-key");
+
+  if (APP_KEY) {
+    keyRow.hidden = false;
+    try { keyInput.value = localStorage.getItem("poursheet_key") || ""; } catch (e) {}
+  }
+
+  var lastWines = [];
+
+  function setLoading(isLoading) {
+    generateBtn.disabled = isLoading;
+    generateBtn.textContent = isLoading ? "Generating…" : "Generate tasting notes";
+  }
+
+  function renderError(message) {
+    resultsBody.innerHTML = '<p class="error-state">' + message + "</p>";
+    exportRow.hidden = true;
+  }
+
+  function render(wines) {
+    lastWines = wines;
+
+    if (!wines.length) {
+      resultsBody.innerHTML = '<p class="empty-state">Generated notes will appear here, grouped by category.</p>';
+      exportRow.hidden = true;
+      return;
+    }
+
+    var byCategory = {};
+    var order = [];
+    wines.forEach(function (w) {
+      if (!byCategory[w.category]) { byCategory[w.category] = []; order.push(w.category); }
+      byCategory[w.category].push(w);
+    });
+
+    var html = "";
+    order.forEach(function (cat) {
+      html += '<div class="group-label">' + cat + "</div>";
+      byCategory[cat].forEach(function (w) {
+        html += '<div class="card"><div class="card-head"><h3 class="wine-name">' + escapeHtml(w.name) + '</h3><div class="chip-row"><span class="chip">' + escapeHtml(cat) + "</span>";
+        if (w.confidence === "uncertain") {
+          html += '<span class="chip warn">Double-check this one</span>';
+        }
+        html += "</div></div><ul>";
+        w.bullets.forEach(function (b) { html += "<li>" + escapeHtml(b) + "</li>"; });
+        html += "</ul></div>";
+      });
+    });
+
+    resultsBody.innerHTML = html;
+    exportRow.hidden = false;
+    exportStatus.textContent = "";
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  generateBtn.addEventListener("click", async function () {
+    var lines = input.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!lines.length) return;
+
+    if (APP_KEY) {
+      try { localStorage.setItem("poursheet_key", keyInput.value); } catch (e) {}
+    }
+
+    setLoading(true);
+    resultsBody.innerHTML = '<p class="loading-state">Researching and writing notes…</p>';
+    exportRow.hidden = true;
+
+    try {
+      var headers = { "Content-Type": "application/json" };
+      if (APP_KEY) headers["x-app-key"] = keyInput.value;
+
+      var res = await fetch("/api/generate", {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify({ list: input.value })
+      });
+
+      var data = await res.json();
+      if (!res.ok) {
+        renderError(data.error || "Something went wrong generating notes.");
+        return;
+      }
+      render(data.wines || []);
+    } catch (err) {
+      renderError("Couldn't reach the server. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  // ---- Minimal in-browser .docx builder (STORE-only zip; no external libraries) ----
+  var CRC_TABLE = (function () {
+    var table = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+  function crc32(bytes) {
+    var crc = 0 ^ -1;
+    for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xff];
+    return (crc ^ -1) >>> 0;
+  }
+  function u8(str) { return new TextEncoder().encode(str); }
+  function writeUint32LE(arr, offset, val) {
+    arr[offset] = val & 0xff; arr[offset + 1] = (val >>> 8) & 0xff;
+    arr[offset + 2] = (val >>> 16) & 0xff; arr[offset + 3] = (val >>> 24) & 0xff;
+  }
+  function writeUint16LE(arr, offset, val) { arr[offset] = val & 0xff; arr[offset + 1] = (val >>> 8) & 0xff; }
+
+  function buildZip(files) {
+    var localChunks = [], centralChunks = [], offset = 0;
+    files.forEach(function (f) {
+      var nameBytes = u8(f.name), dataBytes = f.data, crc = crc32(dataBytes), size = dataBytes.length;
+      var local = new Uint8Array(30 + nameBytes.length);
+      writeUint32LE(local, 0, 0x04034b50); writeUint16LE(local, 4, 20); writeUint16LE(local, 6, 0x0800);
+      writeUint16LE(local, 8, 0); writeUint16LE(local, 10, 0); writeUint16LE(local, 12, 0x21);
+      writeUint32LE(local, 14, crc); writeUint32LE(local, 18, size); writeUint32LE(local, 22, size);
+      writeUint16LE(local, 26, nameBytes.length); writeUint16LE(local, 28, 0);
+      local.set(nameBytes, 30);
+      localChunks.push(local, dataBytes);
+
+      var central = new Uint8Array(46 + nameBytes.length);
+      writeUint32LE(central, 0, 0x02014b50); writeUint16LE(central, 4, 20); writeUint16LE(central, 6, 20);
+      writeUint16LE(central, 8, 0x0800); writeUint16LE(central, 10, 0); writeUint16LE(central, 12, 0);
+      writeUint16LE(central, 14, 0x21); writeUint32LE(central, 16, crc); writeUint32LE(central, 20, size);
+      writeUint32LE(central, 24, size); writeUint16LE(central, 28, nameBytes.length); writeUint16LE(central, 30, 0);
+      writeUint16LE(central, 32, 0); writeUint16LE(central, 34, 0); writeUint16LE(central, 36, 0);
+      writeUint32LE(central, 38, 0); writeUint32LE(central, 42, offset);
+      central.set(nameBytes, 46);
+      centralChunks.push(central);
+      offset += local.length + dataBytes.length;
+    });
+
+    var centralStart = offset;
+    var centralSize = centralChunks.reduce(function (s, c) { return s + c.length; }, 0);
+    var end = new Uint8Array(22);
+    writeUint32LE(end, 0, 0x06054b50); writeUint16LE(end, 4, 0); writeUint16LE(end, 6, 0);
+    writeUint16LE(end, 8, files.length); writeUint16LE(end, 10, files.length);
+    writeUint32LE(end, 12, centralSize); writeUint32LE(end, 16, centralStart); writeUint16LE(end, 20, 0);
+
+    var all = localChunks.concat(centralChunks, [end]);
+    var total = all.reduce(function (s, c) { return s + c.length; }, 0);
+    var out = new Uint8Array(total), pos = 0;
+    all.forEach(function (c) { out.set(c, pos); pos += c.length; });
+    return out;
+  }
+
+  function escapeXml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+
+  function buildDocxXml(wines) {
+    var byCategory = {}, order = [];
+    wines.forEach(function (w) {
+      if (!byCategory[w.category]) { byCategory[w.category] = []; order.push(w.category); }
+      byCategory[w.category].push(w);
+    });
+
+    var body = '<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="40"/></w:rPr><w:t>' +
+      escapeXml("Pour Sheet — Tasting Notes") + "</w:t></w:r></w:p>";
+
+    order.forEach(function (cat) {
+      body += '<w:p><w:pPr><w:spacing w:before="280" w:after="120"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>' +
+        escapeXml(cat) + "</w:t></w:r></w:p>";
+      byCategory[cat].forEach(function (w) {
+        body += '<w:p><w:pPr><w:spacing w:before="160" w:after="60"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="24"/></w:rPr><w:t>' +
+          escapeXml(w.name) + "</w:t></w:r></w:p>";
+        w.bullets.forEach(function (b) {
+          body += '<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:after="40"/></w:pPr><w:r><w:t xml:space="preserve">' +
+            escapeXml(b) + "</w:t></w:r></w:p>";
+        });
+      });
+    });
+
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body +
+      '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>' +
+      "</w:body></w:document>";
+  }
+
+  var NUMBERING_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:pPr><w:ind w:left="450" w:hanging="270"/></w:pPr></w:lvl></w:abstractNum>' +
+    '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
+
+  var CONTENT_TYPES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>';
+
+  var ROOT_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+
+  var DOC_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>';
+
+  function buildDocxBytes(wines) {
+    var files = [
+      { name: "[Content_Types].xml", data: u8(CONTENT_TYPES) },
+      { name: "_rels/.rels", data: u8(ROOT_RELS) },
+      { name: "word/_rels/document.xml.rels", data: u8(DOC_RELS) },
+      { name: "word/numbering.xml", data: u8(NUMBERING_XML) },
+      { name: "word/document.xml", data: u8(buildDocxXml(wines)) }
+    ];
+    return buildZip(files);
+  }
+
+  downloadBtn.addEventListener("click", function () {
+    if (!lastWines.length) return;
+    try {
+      var bytes = buildDocxBytes(lastWines);
+      var blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "pour-sheet-tasting-notes.docx";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      exportStatus.textContent = "Saved.";
+    } catch (err) {
+      exportStatus.textContent = "Couldn't build the file.";
+    }
+  });
+})();
+</script>
+</body>
+</html>
