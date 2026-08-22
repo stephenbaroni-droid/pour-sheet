@@ -190,6 +190,21 @@
   // will be shown. Leave blank if the endpoint is open.
   var APP_KEY = "";
 
+  // Display/export order for categories. Anything not listed here (e.g. the
+  // backend's "Dessert" or "Other") falls in afterward, alphabetically.
+  var CATEGORY_ORDER = ["Sparkling", "White", "Rosé", "Red"];
+
+  function orderCategories(categories) {
+    return categories.slice().sort(function (a, b) {
+      var ai = CATEGORY_ORDER.indexOf(a);
+      var bi = CATEGORY_ORDER.indexOf(b);
+      if (ai === -1 && bi === -1) return a.localeCompare(b);
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    });
+  }
+
   var input = document.getElementById("list-input");
   var generateBtn = document.getElementById("generate-btn");
   var resultsBody = document.getElementById("results-body");
@@ -226,11 +241,11 @@
     }
 
     var byCategory = {};
-    var order = [];
     wines.forEach(function (w) {
-      if (!byCategory[w.category]) { byCategory[w.category] = []; order.push(w.category); }
+      if (!byCategory[w.category]) byCategory[w.category] = [];
       byCategory[w.category].push(w);
     });
+    var order = orderCategories(Object.keys(byCategory));
 
     var html = "";
     order.forEach(function (cat) {
@@ -357,11 +372,12 @@
   }
 
   function buildDocxXml(wines) {
-    var byCategory = {}, order = [];
+    var byCategory = {};
     wines.forEach(function (w) {
-      if (!byCategory[w.category]) { byCategory[w.category] = []; order.push(w.category); }
+      if (!byCategory[w.category]) byCategory[w.category] = [];
       byCategory[w.category].push(w);
     });
+    var order = orderCategories(Object.keys(byCategory));
 
     var body = '<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="40"/></w:rPr><w:t>' +
       escapeXml("Pour Sheet — Tasting Notes") + "</w:t></w:r></w:p>";
