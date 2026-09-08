@@ -174,6 +174,7 @@
         <p class="empty-state">Generated notes will appear here, grouped by category.</p>
       </div>
       <div class="export-row" id="export-row" hidden>
+        <button class="secondary" id="copy-btn" type="button">Copy to clipboard</button>
         <button class="secondary" id="download-btn" type="button">Download as Word doc</button>
         <span class="export-status" id="export-status"></span>
       </div>
@@ -209,6 +210,7 @@
   var generateBtn = document.getElementById("generate-btn");
   var resultsBody = document.getElementById("results-body");
   var exportRow = document.getElementById("export-row");
+  var copyBtn = document.getElementById("copy-btn");
   var downloadBtn = document.getElementById("download-btn");
   var exportStatus = document.getElementById("export-status");
   var keyRow = document.getElementById("key-row");
@@ -270,6 +272,55 @@
     return String(str)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
+
+  function buildPlainText(wines) {
+    var byCategory = {};
+    wines.forEach(function (w) {
+      if (!byCategory[w.category]) byCategory[w.category] = [];
+      byCategory[w.category].push(w);
+    });
+    var order = orderCategories(Object.keys(byCategory));
+
+    var out = "";
+    order.forEach(function (cat) {
+      out += cat.toUpperCase() + "\n";
+      byCategory[cat].forEach(function (w) {
+        out += "\n" + w.name + (w.confidence === "uncertain" ? " (double-check this one)" : "") + "\n";
+        w.bullets.forEach(function (b) { out += "- " + b + "\n"; });
+      });
+      out += "\n";
+    });
+    return out.trim() + "\n";
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    // Fallback for browsers/contexts without the async clipboard API.
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (!ok) throw new Error("Copy command failed.");
+  }
+
+  copyBtn.addEventListener("click", async function () {
+    if (!lastWines.length) return;
+    try {
+      await copyTextToClipboard(buildPlainText(lastWines));
+      exportStatus.textContent = "Copied.";
+    } catch (err) {
+      exportStatus.textContent = "Couldn't copy — try selecting the text manually.";
+    }
+  });
 
   generateBtn.addEventListener("click", async function () {
     var lines = input.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
